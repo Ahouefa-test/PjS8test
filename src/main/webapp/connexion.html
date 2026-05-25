@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Connexion - Clubs de Sport</title>
+</head>
+
+<body
+    style="background-color: white; color: black; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; margin: 0; font-family: Arial, sans-serif;">
+
+    <div style="flex: 1; display: flex; align-items: center; justify-content: center; width: 100%;">
+        <div class="form-container"
+            style="width: 100%; max-width: 400px; padding: 20px; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+            <h2 style="text-align: center;">Connexion</h2>
+
+            <p id="error-msg" style="color: red; font-size: 0.8em; text-align: center; display: none;">
+                Email ou mot de passe incorrect.
+            </p>
+
+            <form action="/club/login" method="POST"> <input type="email" name="email" placeholder="Email" required
+                    style="width: 100%; margin-bottom: 15px; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px;">
+
+                <div style="position: relative; margin-bottom: 10px;">
+                    <input type="password" id="login-password" name="password" placeholder="Mot de passe" required
+                        style="width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px;">
+                    <i class="fa-solid fa-eye" id="togglePassword"
+                        style="position: absolute; right: 10px; top: 12px; cursor: pointer; color: #666;"></i>
+                </div>
+
+                <button type="submit"
+                    style="width: 100%; padding: 12px; background-color: #FFF44F; border: none; font-weight: bold; cursor: pointer; margin-top: 10px; border-radius: 4px;">
+                    Se connecter
+                </button>
+            </form>
+
+            <div style="margin-top: 20px; text-align: center; font-size: 0.9em;">
+                <a href="oubli-mot-de-passe.html" style="color: #007bff; text-decoration: none;">Mot de passe oublié
+                    ?</a>
+                <br><br>
+                <span>Nouveau sur le site ? </span>
+                <a href="inscription.html" style="color: blue; text-decoration: none; font-weight: bold;">Créer un
+                    compte</a>
+            </div>
+        </div>
+    </div>
+
+    <footer
+        style="width: 100%; text-align: center; font-size: 0.85em; color: #555; padding: 20px; background-color: #f9f9f9; border-top: 1px solid #ddd;">
+        <p>&copy; 2026 - Projet ESIGELEC | Clubs de Sport</p>
+        <p>
+            <a href="mentions-legales.html" style="color: #007bff; text-decoration: none; font-weight: bold;">
+                Mentions légales & Cookies
+            </a>
+        </p>
+    </footer>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('error') === '1') {
+            document.querySelector('#error-msg').style.display = 'block';
+        }
+
+        const togglePassword = document.querySelector('#togglePassword');
+        const password = document.querySelector('#login-password');
+
+        togglePassword.addEventListener('click', function () {
+            const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+            password.setAttribute('type', type);
+            this.classList.toggle('fa-eye-slash');
+        });
+    </script>
+</body>
+
+</html>

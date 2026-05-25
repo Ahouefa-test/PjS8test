@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription — Plateforme clubs sportifs</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="page-inscription">
+
+    <header class="inscription-header">
+        <a href="index.html" class="inscription-back"><i class="fa-solid fa-arrow-left"></i> Accueil</a>
+        <a href="connexion.html" class="inscription-link-secondary">Déjà un compte ? Connexion</a>
+    </header>
+
+    <main class="inscription-main">
+        <div class="inscription-panel">
+            <h1>Créer un compte professionnel</h1>
+            <p class="inscription-lead">
+                Les comptes servent aux <strong>institutions publiques</strong> et aux <strong>clubs sportifs</strong>
+                (dirigeants, entraîneurs).
+                Le grand public consulte les données <strong>sans inscription</strong>.
+            </p>
+
+            <section class="inscription-roles" aria-label="Types d'utilisateurs">
+                <h2 class="inscription-h2">Les trois profils du service</h2>
+                <ul class="inscription-role-list">
+                    <li>
+                        <span class="role-badge role-public">Sans compte</span>
+                        <strong>Grand public &amp; licenciés</strong> — recherche de clubs, carte, statistiques
+                        ouvertes.
+                        <a href="index.html" class="role-cta">Aller à l'accueil</a>
+                    </li>
+                    <li>
+                        <span class="role-badge role-pro">Compte requis</span>
+                        <strong>Institutions / élus</strong> — analyses, export, tableaux de bord décisionnels.
+                    </li>
+                    <li>
+                        <span class="role-badge role-pro">Compte requis</span>
+                        <strong>Clubs</strong> — fiche club, actualités, horaires, tarifs.
+                    </li>
+                </ul>
+            </section>
+
+            <div class="inscription-alerts" aria-live="polite">
+                <p id="error-msg" class="alert alert-error" hidden>
+                    Inscription refusée : vérifiez l’e-mail (déjà utilisé ?), le type de compte et le mot de passe.
+                </p>
+                <p id="error-pwd-msg" class="alert alert-error" hidden>
+                    Les deux mots de passe ne correspondent pas.
+                </p>
+                <p id="error-public-msg" class="alert alert-info" hidden>
+                    Le profil « grand public » ne nécessite pas de compte. Utilisez l’accueil pour naviguer librement.
+                </p>
+                <p id="error-legal-msg" class="alert alert-error" hidden>
+                    Vous devez accepter les mentions légales et la politique de confidentialité (RGPD).
+                </p>
+            </div>
+
+            <form class="inscription-form" action="/club/register" method="POST">
+                <label class="field-label" for="email">E-mail (identifiant de connexion)</label>
+                <input type="email" id="email" name="email" placeholder="exemple@ministere.gouv.fr" required
+                    autocomplete="email" class="field-input">
+
+                <label class="field-label" for="psw">Mot de passe</label>
+                <div class="field-password-wrap">
+                    <input type="password" id="psw" name="password"
+                        placeholder="12+ caractères, 1 majuscule, 1 chiffre, 1 caractère spécial"
+                        pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&amp;*])[A-Za-z\d!@#$%^&amp;*]{12,}$"
+                        required autocomplete="new-password" class="field-input field-input-password">
+                    <button type="button" class="toggle-password" id="togglePassword1"
+                        aria-label="Afficher le mot de passe" tabindex="0">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+
+                <label class="field-label" for="confirm">Confirmation du mot de passe</label>
+                <div class="field-password-wrap">
+                    <input type="password" id="confirm" name="confirmPassword" placeholder="Répétez le mot de passe"
+                        required autocomplete="new-password" class="field-input field-input-password">
+                    <button type="button" class="toggle-password" id="togglePassword2"
+                        aria-label="Afficher la confirmation" tabindex="0">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+
+                <label class="field-label" for="userType">Type de compte <span class="required-star">*</span></label>
+                <select id="userType" name="userType" required class="field-input field-select">
+                    <option value="" selected disabled>Choisir…</option>
+                    <option value="elu">Institution publique / élu — accès analyses &amp; exports</option>
+                    <option value="responsable_club">Club sportif — dirigeant ou entraîneur</option>
+                </select>
+
+                <div class="rgpd-block">
+                    <label class="rgpd-label">
+                        <input type="checkbox" name="acceptLegal" value="1" required class="rgpd-checkbox">
+                        <span>
+                            J’ai lu et j’accepte les
+                            <a href="mentions-legales.html" target="_blank" rel="noopener noreferrer">mentions
+                                légales</a>
+                            et la
+                            <a href="confidentialite.html" target="_blank" rel="noopener noreferrer">politique de
+                                confidentialité</a>
+                            (données personnelles, RGPD).
+                        </span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-submit">S’inscrire</button>
+            </form>
+
+            <p class="inscription-footnote">
+                Données issues des jeux ouverts (ex. data.gouv.fr). Traitement conforme au RGPD — finalités décrites
+                dans la politique de confidentialité.
+            </p>
+        </div>
+    </main>
+
+    <script>
+        (function () {
+            const params = new URLSearchParams(window.location.search);
+            const err = params.get('error');
+            const map = {
+                'pwd': 'error-pwd-msg',
+                'public': 'error-public-msg',
+                'legal': 'error-legal-msg',
+                'invalid': 'error-msg'
+            };
+            const id = map[err];
+            if (id) {
+                const el = document.getElementById(id);
+                if (el) el.hidden = false;
+            } else if (err) {
+                document.getElementById('error-msg').hidden = false;
+            }
+
+            function bindToggle(btnId, inputId) {
+                const btn = document.getElementById(btnId);
+                const input = document.getElementById(inputId);
+                if (!btn || !input) return;
+                btn.addEventListener('click', function () {
+                    const t = input.getAttribute('type') === 'password' ? 'text' : 'password';
+                    input.setAttribute('type', t);
+                    const icon = btn.querySelector('i');
+                    if (icon) {
+                        icon.classList.toggle('fa-eye-slash', t === 'text');
+                        icon.classList.toggle('fa-eye', t === 'password');
+                    }
+                });
+            }
+            bindToggle('togglePassword1', 'psw');
+            bindToggle('togglePassword2', 'confirm');
+        })();
+    </script>
+</body>
+
+</html>

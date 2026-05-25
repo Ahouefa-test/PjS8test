@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clubs Sportifs</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        /* --- Écran d'accueil (5 s) : pas de menu, pas de recherche --- */
+        #splashIntro {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+        }
+
+        #splashIntro .search-container {
+            width: 90%;
+            max-width: 800px;
+        }
+
+        #splashIntro .search-container h1 {
+            margin-bottom: 0.5rem;
+        }
+
+        #splashIntro .search-container p {
+            margin: 0;
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        #splashIntro .splash-footer {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            text-align: center;
+            font-size: 0.88em;
+            color: var(--blanc);
+            line-height: 1.65;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+        }
+
+        #splashIntro .splash-footer p {
+            margin: 0.35em 0;
+        }
+
+        #splashIntro .splash-footer a {
+            color: inherit;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+
+        /* --- Phase carte / résultats --- */
+        .is-hidden {
+            display: none !important;
+        }
+
+        body.results-mode {
+            overflow: hidden;
+            height: 100%;
+        }
+
+        body.results-mode,
+        body.results-mode html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        #resultsPhase {
+            position: fixed;
+            inset: 0;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        #map {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .top-bar {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .btn-retour {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 9px 14px;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            text-decoration: none;
+            color: #333;
+            white-space: nowrap;
+        }
+
+        .btn-retour:hover {
+            background: #f5f5f5;
+        }
+
+        .title-pill {
+            background: rgba(255, 255, 255, 0.93);
+            border-radius: 20px;
+            padding: 8px 18px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            white-space: nowrap;
+            flex: 1;
+            text-align: center;
+        }
+
+        .menu-btn {
+            background-color: #FFF44F;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            white-space: nowrap;
+        }
+
+        .menu-btn:hover {
+            background-color: #f0e040;
+        }
+
+        .dropdown {
+            position: relative;
+        }
+
+        .dropdown-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+            min-width: 180px;
+            z-index: 1001;
+        }
+
+        .dropdown:hover .dropdown-panel {
+            display: block;
+        }
+
+        .dropdown-panel a {
+            display: block;
+            padding: 12px 16px;
+            font-size: 14px;
+            color: #333;
+            text-decoration: none;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .dropdown-panel a:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-panel a:hover {
+            background-color: #f9f9f9;
+        }
+
+        .results-panel {
+            position: fixed;
+            top: 70px;
+            left: 14px;
+            bottom: 14px;
+            width: 320px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 14px 16px;
+            border-bottom: 1px solid #eee;
+            background: #f9f9f9;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .panel-header h2 {
+            font-size: 15px;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .panel-header .nb-resultats {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .mini-search {
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            gap: 6px;
+        }
+
+        .mini-search input {
+            flex: 1;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 7px 10px;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .mini-search button {
+            background: #FFF44F;
+            border: none;
+            border-radius: 6px;
+            padding: 7px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .mini-filters {
+            padding: 8px 12px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            gap: 6px;
+        }
+
+        .mini-filters select {
+            flex: 1;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 6px 8px;
+            font-size: 12px;
+            background: #f9f9f9;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .clubs-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+        }
+
+        .club-card {
+            padding: 12px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .club-card:hover {
+            background: #fffde7;
+            border-color: #FFF44F;
+        }
+
+        .club-card.actif {
+            background: #fffde7;
+            border-color: #FFF44F;
+            border-width: 2px;
+        }
+
+        .club-nom {
+            font-size: 14px;
+            font-weight: bold;
+            color: #222;
+            margin-bottom: 4px;
+        }
+
+        .club-info {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 2px;
+        }
+
+        .club-licencies {
+            display: inline-block;
+            margin-top: 6px;
+            background: #FFF44F;
+            border-radius: 12px;
+            padding: 2px 10px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #888;
+            font-size: 14px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 20px;
+            color: #aaa;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        #resultsPhase footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 0.78em;
+            color: #555;
+            line-height: 1.55;
+            padding: 8px 12px 10px;
+            background: rgba(255, 255, 255, 0.88);
+            z-index: 500;
+        }
+
+        #resultsPhase footer p {
+            margin: 0.2em 0;
+        }
+
+        #resultsPhase footer a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        #resultsPhase footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .results-panel {
+                left: 0;
+                right: 0;
+                top: auto;
+                bottom: 0;
+                width: 100%;
+                height: 45%;
+                border-radius: 16px 16px 0 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Écran 1 : accueil minimal (5 s) -->
+<div id="splashIntro" class="hero-section" aria-live="polite">
+    <div class="search-container">
+        <h1>Trouvez votre club de sport</h1>
+        <p>Accédez aux informations de plus de 100 000 clubs et fédérations en France.</p>
+    </div>
+    <footer class="splash-footer">
+        <p><strong>Contact :</strong> contact@esigelec.fr <span aria-hidden="true">|</span> <strong>Support :</strong> +33 2 00 00 00 00</p>
+        <p>&copy; 2026 - Projet Clubs de Sport ESIGELEC</p>
+        <p><a href="mentions-legales.html">Mentions légales</a> &amp; <a href="confidentialite.html">Cookies</a></p>
+    </footer>
+</div>
+
+<!-- Écran 2 : carte + menu (identique à l’ancienne page résultats) -->
+<div id="resultsPhase" class="is-hidden" aria-hidden="true">
+
+    <div id="map"></div>
+
+    <div class="top-bar">
+        <a href="mainPage.html" class="btn-retour">&#8592; Accueil</a>
+        <div class="title-pill" id="titreRecherche">Résultats de recherche</div>
+        <div class="dropdown">
+            <button type="button" class="menu-btn">&#9776; Menu</button>
+            <div class="dropdown-panel">
+                <a href="inscription.html">&#43; Inscription</a>
+                <a href="connexion.html">&#128274; Connexion</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="results-panel">
+        <div class="panel-header">
+            <h2>Clubs trouvés</h2>
+            <div class="nb-resultats" id="nbResultats">Chargement...</div>
+        </div>
+        <div class="mini-search">
+            <input type="text" id="miniSearch" placeholder="Affiner la recherche..." />
+            <button type="button" onclick="lancerRecherche()">OK</button>
+        </div>
+        <div class="mini-filters">
+            <select id="filtreRegion" onchange="lancerRecherche()">
+                <option value="">Toutes les régions</option>
+                <option>Île-de-France</option>
+                <option>Auvergne-Rhône-Alpes</option>
+                <option>Nouvelle-Aquitaine</option>
+                <option>Occitanie</option>
+                <option>Grand Est</option>
+                <option>Hauts-de-France</option>
+                <option value="Provence-Alpes-Côte d'Azur">PACA</option>
+                <option>Bretagne</option>
+                <option>Normandie</option>
+                <option>Pays de la Loire</option>
+                <option>Bourgogne-Franche-Comté</option>
+                <option>Centre-Val de Loire</option>
+                <option>Corse</option>
+            </select>
+            <select id="filtreFed" onchange="lancerRecherche()">
+                <option value="">Toutes fédérations</option>
+            </select>
+        </div>
+        <div class="clubs-list" id="clubsList">
+            <div class="loading">Chargement des clubs...</div>
+        </div>
+    </div>
+
+    <footer>
+        <p><strong>Contact :</strong> contact@esigelec.fr <span aria-hidden="true">|</span> <strong>Support :</strong> +33 2 00 00 00 00</p>
+        <p>&copy; 2026 - Projet Clubs de Sport ESIGELEC</p>
+        <p><a href="mentions-legales.html">Mentions légales</a> &amp; <a href="confidentialite.html">Cookies</a></p>
+    </footer>
+</div>
+
+<script>
+    const SPLASH_MS = 5000;
+
+    let map = null;
+
+    const CLUBS_FICTIFS = [
+        {
+            id: 1, nom: "AS Paris Football Club", federation: "Football",
+            commune: "Paris", region: "Île-de-France",
+            latitude: 48.8566, longitude: 2.3522, nb_licencies: 320, nb_licencies_f: 80, nb_licencies_h: 240
+        },
+        {
+            id: 2, nom: "Lyon Basket Club", federation: "Basketball",
+            commune: "Lyon", region: "Auvergne-Rhône-Alpes",
+            latitude: 45.748, longitude: 4.8467, nb_licencies: 150, nb_licencies_f: 60, nb_licencies_h: 90
+        },
+        {
+            id: 3, nom: "Tennis Club Marseille", federation: "Tennis",
+            commune: "Marseille", region: "Provence-Alpes-Côte d'Azur",
+            latitude: 43.2965, longitude: 5.3698, nb_licencies: 200, nb_licencies_f: 90, nb_licencies_h: 110
+        },
+        {
+            id: 4, nom: "Bordeaux Rugby Académie", federation: "Rugby",
+            commune: "Bordeaux", region: "Nouvelle-Aquitaine",
+            latitude: 44.8378, longitude: -0.5792, nb_licencies: 180, nb_licencies_f: 30, nb_licencies_h: 150
+        },
+        {
+            id: 5, nom: "Judo Club Rennes", federation: "Judo",
+            commune: "Rennes", region: "Bretagne",
+            latitude: 48.1173, longitude: -1.6778, nb_licencies: 95, nb_licencies_f: 45, nb_licencies_h: 50
+        }
+    ];
+
+    let marqueurs = [];
+    let clubsAffiches = [];
+
+    function initMap() {
+        if (map) {
+            return;
+        }
+        map = L.map('map').setView([46.8, 2.3], 6);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors',
+            maxZoom: 18
+        }).addTo(map);
+    }
+
+    function placerMarqueurs(clubs) {
+        if (!map) {
+            return;
+        }
+        marqueurs.forEach(m => map.removeLayer(m));
+        marqueurs = [];
+        if (clubs.length === 0) {
+            return;
+        }
+
+        const bounds = L.latLngBounds();
+        clubs.forEach(club => {
+            const icone = L.divIcon({
+                className: '',
+                html: `<div style="background:#FFF44F;border:2px solid #333;border-radius:50%;
+                           width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+                           font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,0.3);cursor:pointer;">&#9917;</div>`,
+                iconSize: [28, 28], iconAnchor: [14, 14]
+            });
+
+            const marqueur = L.marker([club.latitude, club.longitude], { icon: icone });
+
+            marqueur.bindPopup(`
+                    <div style="min-width:200px;font-family:Arial,sans-serif;">
+                        <strong style="font-size:14px;">${club.nom}</strong><br>
+                        <span style="font-size:12px;color:#666;">${club.federation} — ${club.commune}</span><br><br>
+                        <span style="font-size:12px;">Licenciés : <strong>${club.nb_licencies}</strong>
+                        (H: ${club.nb_licencies_h} / F: ${club.nb_licencies_f})</span><br><br>
+                        <a href="fiche-club.html?id=${club.id}"
+                           style="background:#FFF44F;padding:5px 12px;border-radius:6px;
+                                  text-decoration:none;font-size:12px;font-weight:bold;color:#333;">
+                            Voir la fiche &#8594;
+                        </a>
+                    </div>
+                `);
+
+            marqueur.on('click', () => surlignerClub(club.id));
+            marqueur.addTo(map);
+            marqueurs.push(marqueur);
+            bounds.extend([club.latitude, club.longitude]);
+        });
+
+        map.fitBounds(bounds, { padding: [60, 60] });
+    }
+
+    function afficherListeClubs(clubs) {
+        const container = document.getElementById('clubsList');
+        document.getElementById('nbResultats').textContent = `${clubs.length} club(s) trouvé(s)`;
+
+        if (clubs.length === 0) {
+            container.innerHTML = `
+                    <div class="empty-state">
+                        <p>Aucun club trouvé.</p>
+                        <p>Essayez d'autres critères de recherche.</p>
+                    </div>`;
+            return;
+        }
+
+        container.innerHTML = clubs.map(club => `
+                <div class="club-card" id="card-${club.id}" onclick="clicSurClub(${club.id})">
+                    <div class="club-nom">${club.nom}</div>
+                    <div class="club-info">&#127968; ${club.commune}, ${club.region}</div>
+                    <div class="club-info">&#9917; ${club.federation}</div>
+                    <span class="club-licencies">${club.nb_licencies} licenciés</span>
+                </div>
+            `).join('');
+    }
+
+    function clicSurClub(id) {
+        document.querySelectorAll('.club-card').forEach(c => c.classList.remove('actif'));
+        const card = document.getElementById('card-' + id);
+        if (card) {
+            card.classList.add('actif');
+        }
+        const index = clubsAffiches.findIndex(c => c.id === id);
+        if (index >= 0 && marqueurs[index]) {
+            map.setView([clubsAffiches[index].latitude, clubsAffiches[index].longitude], 13);
+            marqueurs[index].openPopup();
+        }
+    }
+
+    function surlignerClub(id) {
+        document.querySelectorAll('.club-card').forEach(c => c.classList.remove('actif'));
+        const card = document.getElementById('card-' + id);
+        if (card) {
+            card.classList.add('actif');
+            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    }
+
+    function lancerRecherche() {
+        if (!map) {
+            return;
+        }
+        const q = document.getElementById('miniSearch').value.trim().toLowerCase();
+        const region = document.getElementById('filtreRegion').value;
+        const fed = document.getElementById('filtreFed').value;
+
+        document.getElementById('clubsList').innerHTML =
+            '<div class="loading">Recherche en cours...</div>';
+
+        setTimeout(() => {
+            let resultats = CLUBS_FICTIFS.filter(club => {
+                const matchQ = !q || club.nom.toLowerCase().includes(q)
+                    || club.commune.toLowerCase().includes(q);
+                const matchRegion = !region || club.region === region;
+                const matchFed = !fed || club.federation === fed;
+                return matchQ && matchRegion && matchFed;
+            });
+            clubsAffiches = resultats;
+            afficherListeClubs(resultats);
+            placerMarqueurs(resultats);
+        }, 300);
+    }
+
+    function lireParametresURL() {
+        const params = new URLSearchParams(window.location.search);
+        const q = params.get('q') || '';
+        const region = params.get('region') || '';
+
+        document.getElementById('miniSearch').value = q;
+        if (region) {
+            document.getElementById('filtreRegion').value = region;
+        }
+
+        if (q) {
+            document.getElementById('titreRecherche').textContent = `Résultats pour "${q}"`;
+        } else if (region) {
+            document.getElementById('titreRecherche').textContent = `Clubs en ${region}`;
+        }
+    }
+
+    document.getElementById('miniSearch').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            lancerRecherche();
+        }
+    });
+
+    function afficherPhaseResultats() {
+        const splash = document.getElementById('splashIntro');
+        const phase = document.getElementById('resultsPhase');
+        splash.classList.add('is-hidden');
+        phase.classList.remove('is-hidden');
+        phase.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('results-mode');
+
+        requestAnimationFrame(() => {
+            initMap();
+            map.invalidateSize();
+            lireParametresURL();
+            lancerRecherche();
+        });
+    }
+
+    setTimeout(afficherPhaseResultats, SPLASH_MS);
+</script>
+</body>
+
+</html>

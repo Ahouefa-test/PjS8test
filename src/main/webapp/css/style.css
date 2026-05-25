@@ -1,0 +1,590 @@
+/* ============================================================
+   style.css — Clubs Sportifs
+   Styles existants (accueil + inscription) + ajout pages responsable
+   ============================================================ */
+
+/* Couleurs demandées */
+:root {
+    --jaune-poussin: #FFF44F;
+    --blanc: #ffffff;
+    --noir-transparent: rgba(0, 0, 0, 0.6);
+    --gris-clair: #f4f5f7;
+    --gris-bord: #e0e0e0;
+    --rouge-erreur: #b71c1c;
+    --rouge-erreur-bg: #ffebee;
+    --vert-succes: #1b5e20;
+    --vert-succes-bg: #e8f5e9;
+    --bleu-lien: #0d47a1;
+    --texte-principal: #1a1a1a;
+}
+
+body,
+html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: Arial, sans-serif;
+    color: var(--blanc);
+}
+
+/* ============================================================
+   PAGE D'ACCUEIL — Hero section
+   ============================================================ */
+.hero-section {
+    background: linear-gradient(var(--noir-transparent), var(--noir-transparent)),
+        url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&q=80&w=1000');
+    background-size: cover;
+    background-position: center;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+header {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 100;
+}
+
+.dropbtn {
+    background-color: var(--jaune-poussin);
+    color: black;
+    padding: 12px 20px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    border-radius: 5px;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: var(--blanc);
+    min-width: 160px;
+    box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
+}
+
+.dropdown-content a {
+    color: black;
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+}
+
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+
+.search-container {
+    width: 90%;
+    max-width: 800px;
+}
+
+.search-bar {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.search-bar input {
+    flex: 1;
+    padding: 15px;
+    border-radius: 25px;
+    border: none;
+}
+
+.search-bar button {
+    padding: 15px 30px;
+    border-radius: 25px;
+    border: none;
+    background-color: var(--jaune-poussin);
+    font-weight: bold;
+    cursor: pointer;
+}
+
+footer {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    font-size: 0.9em;
+}
+
+@media (max-width: 600px) {
+    .search-bar {
+        flex-direction: column;
+    }
+
+    h1 {
+        font-size: 1.5rem;
+    }
+}
+
+/* ============================================================
+   PAGE INSCRIPTION
+   ============================================================ */
+body.page-inscription {
+    color: #1a1a1a;
+    background: #f4f5f7;
+    min-height: 100vh;
+}
+
+.inscription-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 20px;
+    background: #fff;
+    border-bottom: 1px solid #e0e0e0;
+    position: relative;
+}
+
+.inscription-back,
+.inscription-link-secondary {
+    color: #0d47a1;
+    text-decoration: none;
+    font-size: 0.95rem;
+}
+
+.inscription-back:hover,
+.inscription-link-secondary:hover {
+    text-decoration: underline;
+}
+
+.inscription-main {
+    padding: 24px 16px 48px;
+    display: flex;
+    justify-content: center;
+}
+
+.inscription-panel {
+    width: 100%;
+    max-width: 520px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    padding: 28px 24px 32px;
+    box-sizing: border-box;
+}
+
+.inscription-panel h1 {
+    margin: 0 0 12px;
+    font-size: 1.45rem;
+    text-align: center;
+}
+
+.inscription-lead {
+    margin: 0 0 20px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: #444;
+    text-align: center;
+}
+
+.inscription-h2 {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #666;
+    margin: 0 0 12px;
+}
+
+.inscription-roles {
+    margin-bottom: 24px;
+    padding: 16px;
+    background: #f8f9fb;
+    border-radius: 8px;
+    border: 1px solid #eceff1;
+}
+
+.inscription-role-list {
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+}
+
+.inscription-role-list li {
+    position: relative;
+    padding: 12px 0 12px 0;
+    border-bottom: 1px solid #e8e8e8;
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+
+.inscription-role-list li:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.role-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: bold;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+.role-public {
+    background: #e3f2fd;
+    color: #1565c0;
+}
+
+.role-pro {
+    background: #fff8e1;
+    color: #f57f17;
+}
+
+.role-cta {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    color: #0d47a1;
+}
+
+.inscription-alerts .alert {
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    line-height: 1.4;
+}
+
+.alert-error {
+    background: var(--rouge-erreur-bg);
+    color: var(--rouge-erreur);
+    border: 1px solid #ffcdd2;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    font-size: 0.9rem;
+}
+
+.alert-info {
+    background: var(--vert-succes-bg);
+    color: var(--vert-succes);
+    border: 1px solid #c8e6c9;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+}
+
+.inscription-form .field-label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: bold;
+    margin-bottom: 6px;
+    color: #333;
+}
+
+.required-star {
+    color: #c62828;
+}
+
+.field-input {
+    width: 100%;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1rem;
+}
+
+.field-select {
+    cursor: pointer;
+    background: #fff;
+}
+
+.field-password-wrap {
+    position: relative;
+    margin-bottom: 14px;
+}
+
+.field-input-password {
+    margin-bottom: 0;
+    padding-right: 44px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #666;
+    cursor: pointer;
+    padding: 8px 10px;
+    line-height: 1;
+}
+
+.rgpd-block {
+    margin: 8px 0 20px;
+    padding: 14px;
+    background: #fafafa;
+    border-radius: 8px;
+    border: 1px solid #eee;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: #444;
+}
+
+.rgpd-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    margin: 0;
+}
+
+.rgpd-checkbox {
+    margin-top: 3px;
+    flex-shrink: 0;
+}
+
+.rgpd-label a {
+    color: #0d47a1;
+}
+
+.btn-submit {
+    width: 100%;
+    padding: 14px;
+    background-color: var(--jaune-poussin);
+    border: none;
+    font-weight: bold;
+    font-size: 1rem;
+    cursor: pointer;
+    border-radius: 8px;
+    color: #1a1a1a;
+}
+
+.btn-submit:hover {
+    filter: brightness(0.97);
+}
+
+.inscription-footnote {
+    margin: 20px 0 0;
+    font-size: 0.75rem;
+    color: #757575;
+    line-height: 1.4;
+    text-align: center;
+}
+
+@media (max-width: 480px) {
+    .inscription-panel {
+        padding: 20px 16px 24px;
+    }
+
+    .inscription-panel h1 {
+        font-size: 1.25rem;
+    }
+}
+
+/* ============================================================
+   PAGES RESPONSABLE DE CLUB
+   (edit_club, edit_publication, confirmation)
+   ============================================================ */
+body.page-responsable {
+    background: var(--gris-clair);
+    color: var(--texte-principal);
+    min-height: 100vh;
+}
+
+/* Navbar */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 24px;
+    background: #1a1a1a;
+    color: var(--blanc);
+    border-bottom: 3px solid var(--jaune-poussin);
+    margin-bottom: 32px;
+}
+
+.navbar span {
+    font-size: 0.95rem;
+}
+
+.navbar a {
+    color: var(--jaune-poussin);
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.navbar a:hover {
+    text-decoration: underline;
+}
+
+/* Conteneur principal */
+.container {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+    color: var(--texte-principal);
+}
+
+.container h1 {
+    font-size: 1.6rem;
+    margin-bottom: 24px;
+    color: #1a1a1a;
+    border-left: 4px solid var(--jaune-poussin);
+    padding-left: 12px;
+}
+
+.form-hint {
+    color: #555;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin: 0 0 20px;
+}
+
+/* Groupes de champs */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 6px;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 11px 14px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: Arial, sans-serif;
+    background: #fff;
+    color: var(--texte-principal);
+    transition: border-color 0.2s;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--jaune-poussin);
+    box-shadow: 0 0 0 3px rgba(255, 244, 79, 0.25);
+}
+
+/* Boutons */
+.form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 12px 28px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: filter 0.2s;
+}
+
+.btn-primary {
+    background-color: var(--jaune-poussin);
+    color: #1a1a1a;
+}
+
+.btn-primary:hover {
+    filter: brightness(0.95);
+}
+
+.btn-secondary {
+    background-color: #1a1a1a;
+    color: var(--blanc);
+}
+
+.btn-secondary:hover {
+    filter: brightness(1.2);
+}
+
+/* Alertes */
+.alert-error {
+    background: var(--rouge-erreur-bg);
+    color: var(--rouge-erreur);
+    border: 1px solid #ffcdd2;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+}
+
+/* Page de confirmation */
+.confirmation-box {
+    background: #fff;
+    border: 1px solid var(--gris-bord);
+    border-radius: 12px;
+    padding: 40px 32px;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    margin-top: 40px;
+}
+
+.confirmation-box h1 {
+    font-size: 1.8rem;
+    border: none;
+    padding: 0;
+    margin-bottom: 16px;
+}
+
+.confirmation-box p {
+    color: #555;
+    font-size: 1rem;
+    margin-bottom: 28px;
+}
+
+/* Champs dynamiques publications */
+#champsEvenement,
+#champsCotisation {
+    background: #f8f9fb;
+    border: 1px solid #eceff1;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 20px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .container {
+        padding: 0 12px 40px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .btn {
+        width: 100%;
+        text-align: center;
+    }
+
+    .navbar {
+        flex-direction: column;
+        gap: 8px;
+        text-align: center;
+    }
+}

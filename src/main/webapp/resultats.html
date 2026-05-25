@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Résultats - Clubs Sportifs</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body,
+        html {
+            height: 100%;
+            width: 100%;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        #map {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .top-bar {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .btn-retour {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 9px 14px;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            text-decoration: none;
+            color: #333;
+            white-space: nowrap;
+        }
+
+        .btn-retour:hover {
+            background: #f5f5f5;
+        }
+
+        .title-pill {
+            background: rgba(255, 255, 255, 0.93);
+            border-radius: 20px;
+            padding: 8px 18px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            white-space: nowrap;
+            flex: 1;
+            text-align: center;
+        }
+
+        .menu-btn {
+            background-color: #FFF44F;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            white-space: nowrap;
+        }
+
+        .menu-btn:hover {
+            background-color: #f0e040;
+        }
+
+        .dropdown {
+            position: relative;
+        }
+
+        .dropdown-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+            min-width: 180px;
+            z-index: 1010;
+        }
+
+        .dropdown-panel.ouvert {
+            display: block;
+        }
+
+        .dropdown-panel a {
+            display: block;
+            padding: 12px 16px;
+            font-size: 14px;
+            color: #333;
+            text-decoration: none;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .dropdown-panel a:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-panel a:hover {
+            background-color: #f9f9f9;
+        }
+
+        .results-panel {
+            position: fixed;
+            top: 70px;
+            left: 14px;
+            bottom: 14px;
+            width: 320px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 14px 16px;
+            border-bottom: 1px solid #eee;
+            background: #f9f9f9;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .panel-header h2 {
+            font-size: 15px;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .panel-header .nb-resultats {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .mini-search {
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            gap: 6px;
+        }
+
+        .mini-search input {
+            flex: 1;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 7px 10px;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .mini-search button {
+            background: #FFF44F;
+            border: none;
+            border-radius: 6px;
+            padding: 7px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .mini-filters {
+            padding: 8px 12px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            gap: 6px;
+        }
+
+        .mini-filters select {
+            flex: 1;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 6px 8px;
+            font-size: 12px;
+            background: #f9f9f9;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .clubs-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+        }
+
+        .club-card {
+            padding: 12px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .club-card:hover {
+            background: #fffde7;
+            border-color: #FFF44F;
+        }
+
+        .club-card.actif {
+            background: #fffde7;
+            border-color: #FFF44F;
+            border-width: 2px;
+        }
+
+        .club-nom {
+            font-size: 14px;
+            font-weight: bold;
+            color: #222;
+            margin-bottom: 4px;
+        }
+
+        .club-info {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 2px;
+        }
+
+        .club-badges {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-block;
+            border-radius: 12px;
+            padding: 2px 10px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .badge-jaune {
+            background: #FFF44F;
+            color: #333;
+        }
+
+        .badge-bleu {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .badge-rose {
+            background: #fce7f3;
+            color: #be185d;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #888;
+            font-size: 14px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 20px;
+            color: #aaa;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 0.8em;
+            color: #777;
+            padding: 6px;
+            background: rgba(255, 255, 255, 0.7);
+            z-index: 500;
+        }
+
+        @media (max-width: 600px) {
+            .results-panel {
+                left: 0;
+                right: 0;
+                top: auto;
+                bottom: 0;
+                width: 100%;
+                height: 45%;
+                border-radius: 16px 16px 0 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="map"></div>
+
+    <div class="top-bar">
+        <a href="index.html" class="btn-retour">&#8592; Accueil</a>
+        <div class="title-pill" id="titreRecherche">Résultats de recherche</div>
+        <div class="dropdown">
+            <button class="menu-btn" id="menuBtn">&#9776; Menu</button>
+            <div class="dropdown-panel" id="dropdownPanel">
+                <a href="inscription.html">&#43; Inscription</a>
+                <a href="connexion.html">&#128274; Connexion</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="results-panel">
+        <div class="panel-header">
+            <h2>Villes trouvées</h2>
+            <div class="nb-resultats" id="nbResultats">Chargement...</div>
+        </div>
+        <div class="mini-search">
+            <input type="text" id="miniSearch" placeholder="Rechercher une ville..." />
+            <button onclick="declencherNouvelleRechercheTexte()">OK</button>
+        </div>
+        <div class="mini-filters">
+            <select id="filtreRegion" onchange="declencherNouvelleRechercheTexte()">
+                <option value="">Toutes les régions</option>
+                <option value="Île-de-France">Île-de-France</option>
+                <option value="Auvergne-Rhône-Alpes">Auvergne-Rhône-Alpes</option>
+                <option value="Nouvelle-Aquitaine">Nouvelle-Aquitaine</option>
+                <option value="Occitanie">Occitanie</option>
+                <option value="Grand Est">Grand Est</option>
+                <option value="Hauts-de-France">Hauts-de-France</option>
+                <option value="Provence-Alpes-Côte d'Azur">PACA</option>
+                <option value="Bretagne">Bretagne</option>
+                <option value="Normandie">Normandie</option>
+                <option value="Pays de la Loire">Pays de la Loire</option>
+                <option value="Bourgogne-Franche-Comté">Bourgogne-Franche-Comté</option>
+                <option value="Centre-Val de Loire">Centre-Val de Loire</option>
+                <option value="Corse">Corse</option>
+            </select>
+            <select id="filtreFed" onchange="lancerRecherche()">
+                <option value="">Toutes fédérations</option>
+            </select>
+        </div>
+        <div class="clubs-list" id="clubsList">
+            <div class="loading">Chargement des données...</div>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 - Projet Clubs de Sport ESIGELEC |
+        <a href="mentions-legales.html" style="color: #007bff; text-decoration: none;">Mentions légales</a>
+    </footer>
+
+    <script>
+        /* Initialisation de la carte */
+        const map = L.map('map').setView([46.8, 2.3], 6);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors',
+            maxZoom: 18
+        }).addTo(map);
+
+        let marqueurs = [];
+        let clubsAffiches = [];
+        let forceRechercheTexte = false; // Permet de basculer si l'utilisateur change la saisie manuellement
+
+        /* =====================================================
+           PLACER LES MARQUEURS SUR LA CARTE
+        ====================================================== */
+        function placerMarqueurs(clubs) {
+            marqueurs.forEach(m => map.removeLayer(m));
+            marqueurs = [];
+            if (clubs.length === 0) return;
+
+            const bounds = L.latLngBounds();
+
+            clubs.forEach((club, index) => {
+                /* Icône dynamique affichant le nombre de clubs actifs dans la ville */
+                const icone = L.divIcon({
+                    className: '',
+                    html: `<div style="
+                        background: #FFF44F;
+                        border: 2px solid #333;
+                        border-radius: 50%;
+                        width: 38px;
+                        height: 38px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        font-size: 12px;
+                        font-weight: bold;
+                        box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+                        cursor: pointer;
+                        color: #333;
+                    ">${club.totalActifs}</div>`,
+                    iconSize: [38, 38],
+                    iconAnchor: [19, 19]
+                });
+
+                const marqueur = L.marker([club.latitude, club.longitude], { icon: icone });
+
+                /* Contenu de la popup avec détails H / F */
+                marqueur.bindPopup(`
+                    <div style="min-width:220px;font-family:Arial,sans-serif;">
+                        <strong style="font-size:15px; color:#1d4ed8;">${club.commune}</strong><br>
+                        <span style="font-size:12px;color:#666;">Région : ${club.region}</span><br>
+                        <span style="font-size:12px;color:#555;font-weight:bold;">&#127941; ${club.libelleFederation}</span>
+                        <hr style="margin:8px 0;border:none;border-top:1px solid #eee;">
+                        <div style="font-size:12px; line-height: 1.5;">
+                            <strong>Nombre de clubs :</strong> ${club.totalActifs}<br>
+                            <strong>Total Licenciés :</strong> <span style="color:#222;font-weight:bold;">${club.totalLicencies}</span><br>
+                            <span style="color:#1d4ed8;">&#9654; Hommes :</span> ${club.totalHommes}<br>
+                            <span style="color:#be185d;">&#9654; Femmes :</span> ${club.totalFemmes}
+                        </div>
+                    </div>
+                `);
+
+                // Liaison clic marqueur -> surlignage carte à gauche
+                marqueur.on('click', () => {
+                    surlignerClub(club.codeCommune);
+                });
+
+                marqueur.addTo(map);
+                marqueurs.push(marqueur);
+                bounds.extend([club.latitude, club.longitude]);
+            });
+
+            /* Zoom seulement si c'est la première recherche */
+            if (marqueurs.length <= 5) {
+                map.fitBounds(bounds, { padding: [60, 60] });
+            }
+        }
+
+        /* =====================================================
+           AFFICHER LES CLUBS DANS LE PANNEAU GAUCHE
+        ====================================================== */
+        function afficherListeClubs(clubs) {
+            const container = document.getElementById('clubsList');
+            document.getElementById('nbResultats').textContent = `${clubs.length} ville(s) trouvée(s)`;
+
+            if (clubs.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <p>Aucun résultat trouvé pour ces critères.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = clubs.map(club => {
+                return `
+                <div class="club-card"
+                     id="card-${club.codeCommune}"
+                     onclick="clicSurClub('${club.codeCommune}', ${club.latitude}, ${club.longitude}, ${clubs.indexOf(club)})">
+                    <div class="club-nom">${club.commune}</div>
+                    <div class="club-info">&#127968; ${club.region}</div>
+                    <div class="club-info">&#9917; ${club.libelleFederation}</div>
+                    <div class="club-badges">
+                        <span class="badge badge-jaune">${club.totalActifs} clubs</span>
+                        <span class="badge badge-bleu">H : ${club.totalHommes}</span>
+                        <span class="badge badge-rose">F : ${club.totalFemmes}</span>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function clicSurClub(codeCommune, lat, lon, index) {
+            document.querySelectorAll('.club-card').forEach(c => c.classList.remove('actif'));
+            const card = document.getElementById('card-' + codeCommune);
+            if (card) card.classList.add('actif');
+
+            if (marqueurs[index]) {
+                map.setView([lat, lon], 12);
+                marqueurs[index].openPopup();
+            }
+        }
+
+        function surlignerClub(codeCommune) {
+            document.querySelectorAll('.club-card').forEach(c => c.classList.remove('actif'));
+            const card = document.getElementById('card-' + codeCommune);
+            if (card) {
+                card.classList.add('actif');
+                card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        /* Si l'utilisateur clique sur OK ou change la région, on quitte le mode rayon */
+        function declencherNouvelleRechercheTexte() {
+            forceRechercheTexte = true;
+            const q = document.getElementById('miniSearch').value.trim();
+            const region = document.getElementById('filtreRegion').value;
+            const fed = document.getElementById('filtreFed').value;
+            const params = new URLSearchParams();
+            if (q) params.append('q', q);
+            if (region) params.append('region', region);
+            if (fed) params.append('fed', fed);
+            /* Met à jour l'URL sans recharger la page */
+            window.history.pushState({}, '', '/club/resultats.html?' + params.toString());
+            /* Met à jour le titre */
+            document.getElementById('titreRecherche').textContent = q ? `Résultats pour "${q}"` : region ? `Clubs en ${region}` : 'Résultats';
+            lancerRecherche();
+        }
+
+        /* =====================================================
+           LANCER UNE RECHERCHE
+        ====================================================== */
+        function lancerRecherche() {
+            const q = document.getElementById('miniSearch').value.trim();
+            const region = document.getElementById('filtreRegion').value;
+            const fed = document.getElementById('filtreFed').value;
+
+            document.getElementById('clubsList').innerHTML = '<div class="loading">Recherche en cours...</div>';
+
+            const params = new URLSearchParams(window.location.search);
+            const lat = params.get('lat');
+            const lon = params.get('lon');
+            const rayon = params.get('rayon');
+
+            let url = '/club/recherche';
+
+            // Si on a des coordonnées de rayon et qu'on n'a pas forcé une recherche par texte libre
+            if (lat && lon && rayon && !forceRechercheTexte) {
+                url += `?lat=${lat}&lon=${lon}&rayon=${rayon}`;
+                if (fed) url += `&fed=${encodeURIComponent(fed)}`;
+            } else {
+                url += `?q=${encodeURIComponent(q)}&region=${encodeURIComponent(region)}&fed=${encodeURIComponent(fed)}`;
+            }
+
+            fetch(url)
+                .then(r => r.json())
+                .then(clubs => {
+                    clubsAffiches = clubs;
+                    afficherListeClubs(clubs);
+                    placerMarqueurs(clubs);
+                })
+                .catch(err => {
+                    console.error('Erreur fetch:', err);
+                    document.getElementById('clubsList').innerHTML =
+                        '<div class="empty-state"><p>Erreur lors du chargement des données.</p></div>';
+                });
+        }
+
+        /* =====================================================
+           LIRE LES PARAMÈTRES DE L'URL INITIALE
+        ====================================================== */
+        function lireParametresURL() {
+            const params = new URLSearchParams(window.location.search);
+            const q = params.get('q') || '';
+            const region = params.get('region') || '';
+            const rayon = params.get('rayon');
+            const fed = params.get('fed') || '';
+
+            document.getElementById('miniSearch').value = q;
+            if (region) document.getElementById('filtreRegion').value = region;
+
+            if (rayon) {
+                document.getElementById('titreRecherche').textContent = `Villes dans un rayon de ${rayon} km`;
+            } else if (q) {
+                document.getElementById('titreRecherche').textContent = `Résultats pour "${q}"`;
+            } else if (region) {
+                document.getElementById('titreRecherche').textContent = `Clubs en ${region}`;
+            } else if (fed) {
+                document.getElementById('filtreFed').value = fed;
+            }
+        }
+
+        /* Écouteur touche Entrée */
+        document.getElementById('miniSearch').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') declencherNouvelleRechercheTexte();
+        });
+
+        /* Correction de la désérialisation du tableau des fédérations */
+        fetch('/club/federations')
+            .then(r => r.json())
+            .then(feds => {
+                const select = document.getElementById('filtreFed');
+                feds.forEach(fed => {
+                    // fed[0] = code_federation, fed[1] = libelle_federation
+                    const option = document.createElement('option');
+                    option.value = fed.code;
+                    option.textContent = fed.libelle;
+                    select.appendChild(option);
+                });
+            })
+            .catch(err => console.error('Erreur fédérations:', err));
+
+        /* Menu déroulant top bar */
+        document.getElementById('menuBtn').addEventListener('click', function (e) {
+            e.stopPropagation();
+            document.getElementById('dropdownPanel').classList.toggle('ouvert');
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.dropdown')) {
+                document.getElementById('dropdownPanel').classList.remove('ouvert');
+            }
+        });
+
+        /* Initialisation au chargement de la page */
+        lireParametresURL();
+        lancerRecherche();
+    </script>
+</body>
+
+</html>

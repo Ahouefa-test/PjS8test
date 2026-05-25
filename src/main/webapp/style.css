@@ -1,0 +1,113 @@
+/* Couleurs demandées */
+:root {
+    --jaune-poussin: #FFF44F;
+    --blanc: #ffffff;
+    --noir-transparent: rgba(0, 0, 0, 0.6);
+}
+
+body,
+html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: Arial, sans-serif;
+    color: var(--blanc);
+}
+
+/* Image de fond avec overlay pour la lisibilité */
+.hero-section {
+    background: linear-gradient(var(--noir-transparent), var(--noir-transparent)),
+        url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&q=80&w=1000');
+    /* Image de sport */
+    background-size: cover;
+    background-position: center;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+/* Menu déroulant en haut à gauche */
+header {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 100;
+}
+
+.dropbtn {
+    background-color: var(--jaune-poussin);
+    color: black;
+    padding: 12px 20px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    border-radius: 5px;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: var(--blanc);
+    min-width: 160px;
+    box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
+}
+
+.dropdown-content a {
+    color: black;
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+}
+
+.dropdown-content.ouvert {
+    display: block;
+}
+
+/* Barre de recherche responsive */
+.search-container {
+    width: 90%;
+    max-width: 800px;
+}
+
+.search-bar {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.search-bar input {
+    flex: 1;
+    padding: 15px;
+    border-radius: 25px;
+    border: none;
+}
+
+.search-bar button {
+    padding: 15px 30px;
+    border-radius: 25px;
+    border: none;
+    background-color: var(--jaune-poussin);
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* Footer en bas à gauche */
+footer {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    font-size: 0.9em;
+}
+
+/* Adaptabilité Mobile */
+@media (max-width: 600px) {
+    .search-bar {
+        flex-direction: column;
+    }
+
+    h1 {
+        font-size: 1.5rem;
+    }
+}
